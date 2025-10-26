@@ -1,0 +1,208 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+
+class DetailEvaluasi {
+  +evaluasi_id
+  +kriteria_id
+  +nilai
+  +komentar
+  --
+  +evaluasi()
+  +kriteria()
+}
+
+class Evaluasi {
+  +periode_evaluasi_id
+  +evaluator_id
+  +guru_id
+  +status
+  +komentar_umum
+  --
+  +periodeEvaluasi()
+  +evaluator()
+  +guru()
+  +detailEvaluasi()
+}
+
+class Guru {
+  +user_id
+  +nip
+  +mata_pelajaran_id
+  +tanggal_bergabung
+  --
+  +user()
+  +mataPelajaran()
+  +evaluasi()
+  +hasilEvaluasi()
+  +rekomendasi()
+  +siswaWaliKelas()
+}
+
+class HasilEvaluasi {
+  +guru_id
+  +periode_evaluasi_id
+  +nilai_siswa
+  +nilai_rekan
+  +nilai_pengawas
+  +nilai_akhir
+  --
+  +guru()
+  +periodeEvaluasi()
+}
+
+class Kelas {
+  +nama
+  +tahun_akademik
+  --
+  +siswaKelas()
+}
+
+class Kriteria {
+  +nama
+  +deskripsi
+  +bobot
+  +aktif
+  --
+  +detailEvaluasi()
+}
+
+class MataPelajaran {
+  +nama
+  +kode
+  +deskripsi
+  +is_active
+  --
+  +guru()
+}
+
+class PembayaranSPP {
+  +user_id
+  +bulan
+  +tahun
+  +jumlah_spp
+  +tanggal_jatuh_tempo
+  +tanggal_bayar
+  +tanggal_lunas
+  +status_bayar
+  +jumlah_dibayar
+  +sisa_pembayaran
+  +metode_bayar
+  +no_transaksi
+  +keterangan_pembayaran
+  +pendapatan_orang_tua
+  +jarak_rumah_sekolah
+  +transportasi
+  +jumlah_saudara
+  +kondisi_rumah
+  +jumlah_terlambat_sebelumnya
+  +rata_rata_keterlambatan
+  +prediksi_status
+  +confidence_score
+  +knn_details
+  +prediksi_dibuat
+  +created_by
+  +updated_by
+  --
+  +user()
+  +siswa()
+}
+
+class PeriodeEvaluasi {
+  +judul
+  +tanggal_mulai
+  +tanggal_selesai
+  +status
+  --
+  +evaluasi()
+  +hasilEvaluasi()
+  +rekomendasi()
+}
+
+class Rekomendasi {
+  +guru_id
+  +periode_evaluasi_id
+  +konten
+  +dibuat_oleh
+  +status
+  --
+  +guru()
+  +periodeEvaluasi()
+  +pembuat()
+}
+
+class SiswaKelas {
+  +user_id
+  +kelas_id
+  +wali_kelas_id
+  +nama
+  +nis
+  +nisn
+  +jenis_kelamin
+  +tanggal_lahir
+  +tempat_lahir
+  +alamat
+  +no_telp
+  +email
+  +nama_ayah
+  +nama_ibu
+  +nama_wali
+  +pekerjaan_ayah
+  +pekerjaan_ibu
+  +pekerjaan_wali
+  +pendapatan_ayah
+  +pendapatan_ibu
+  +pendapatan_wali
+  +pendapatan_orang_tua_total
+  +no_telp_orang_tua
+  +jarak_rumah_sekolah
+  +transportasi
+  +jumlah_saudara
+  +urutan_anak
+  +kondisi_rumah
+  +status
+  +tanggal_masuk
+  +tanggal_keluar
+  +keterangan
+  --
+  +user()
+  +kelas()
+  +waliKelas()
+  +pembayaranSPP()
+}
+
+class User {
+  +name
+  +email
+  +password
+  +is_active
+  --
+  +siswaKelas()
+  +bootHasRoles()
+  +roles()
+  +hasRole()
+  +hasAnyRole()
+  +hasAllRoles()
+  +hasExactRoles()
+  +bootHasPermissions()
+  +permissions()
+  +hasPermissionTo()
+  +checkPermissionTo()
+  +hasAnyPermission()
+  +hasAllPermissions()
+  +hasDirectPermission()
+  +forgetWildcardPermissionIndex()
+  +forgetCachedPermissions()
+  +hasAllDirectPermissions()
+  +hasAnyDirectPermission()
+  +notifications() : MorphMany
+}
+
+User "1" ..> "*" Notifications
+
+@enduml

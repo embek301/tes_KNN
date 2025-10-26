@@ -10,7 +10,6 @@ use App\Models\Guru;
 use App\Models\Kriteria;
 use App\Models\MataPelajaran;
 use App\Models\PeriodeEvaluasi;
-use App\Models\Siswa;
 use App\Models\SiswaKelas;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;

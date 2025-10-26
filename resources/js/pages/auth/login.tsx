@@ -40,7 +40,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     return (
         <AuthLayout 
             title="Selamat Datang Kembali" 
-            description="Masuk ke sistem evaluasi guru untuk melanjutkan aktivitas Anda"
+            description="Masuk ke prediksi pembayaran spp untuk melanjutkan aktivitas Anda"
         >
             <Head title="Masuk" />
 
@@ -161,7 +161,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                 {/* Footer Info */}
                 <div className="text-center pt-4">
                     <p className="text-sm text-gray-500">
-                        Sistem Evaluasi Guru - SMP PENIDA KATAPANG
+                        Sistem Prediksi Pembayaran SPP - SMP PENIDA KATAPANG
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
                         Hubungi administrator jika mengalami kesulitan login

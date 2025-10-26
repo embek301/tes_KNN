@@ -1,0 +1,192 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam class {
+  BackgroundColor White
+  BorderColor #2C3E50
+  ArrowColor #34495E
+  FontName Arial
+}
+hide empty members
+
+class Guru {
+  +user_id
+  +nip
+  +mata_pelajaran_id
+  +tanggal_bergabung
+  __
+  +user()
+  +mataPelajaran()
+  +evaluasi()
+  +hasilEvaluasi()
+  +rekomendasi()
+  +siswaWaliKelas()
+}
+
+class Kelas {
+  +nama
+  +tahun_akademik
+  __
+  +siswaKelas()
+}
+
+class MataPelajaran {
+  +nama
+  +kode
+  +deskripsi
+  +is_active
+  __
+  +guru()
+}
+
+class PembayaranSPP {
+  +user_id
+  +bulan
+  +tahun
+  +jumlah_spp
+  +tanggal_jatuh_tempo
+  +tanggal_bayar
+  +tanggal_lunas
+  +status_bayar
+  +jumlah_dibayar
+  +sisa_pembayaran
+  +metode_bayar
+  +no_transaksi
+  +keterangan_pembayaran
+  +pendapatan_orang_tua
+  +jarak_rumah_sekolah
+  +transportasi
+  +jumlah_saudara
+  +kondisi_rumah
+  +jumlah_terlambat_sebelumnya
+  +rata_rata_keterlambatan
+  +prediksi_status
+  +confidence_score
+  +knn_details
+  +prediksi_dibuat
+  +created_by
+  +updated_by
+  __
+  +user()
+  +siswa()
+}
+
+class Rekomendasi {
+  +guru_id
+  +periode_evaluasi_id
+  +konten
+  +dibuat_oleh
+  +status
+  __
+  +guru()
+  +periodeEvaluasi()
+  +pembuat()
+}
+
+class SiswaKelas {
+  +user_id
+  +kelas_id
+  +wali_kelas_id
+  +nama
+  +nis
+  +nisn
+  +jenis_kelamin
+  +tanggal_lahir
+  +tempat_lahir
+  +alamat
+  +no_telp
+  +email
+  +nama_ayah
+  +nama_ibu
+  +nama_wali
+  +pekerjaan_ayah
+  +pekerjaan_ibu
+  +pekerjaan_wali
+  +pendapatan_ayah
+  +pendapatan_ibu
+  +pendapatan_wali
+  +pendapatan_orang_tua_total
+  +no_telp_orang_tua
+  +jarak_rumah_sekolah
+  +transportasi
+  +jumlah_saudara
+  +urutan_anak
+  +kondisi_rumah
+  +status
+  +tanggal_masuk
+  +tanggal_keluar
+  +keterangan
+  __
+  +user()
+  +kelas()
+  +waliKelas()
+  +pembayaranSPP()
+}
+
+class User {
+  +name
+  +email
+  +password
+  +is_active
+  __
+  +siswaKelas()
+  +bootHasRoles()
+  +roles()
+  +assignRole()
+  +removeRole()
+  +syncRoles()
+  +hasRole()
+  +hasAnyRole()
+  +hasAllRoles()
+  +hasExactRoles()
+  +bootHasPermissions()
+  +permissions()
+  +filterPermission()
+  +hasPermissionTo()
+  +checkPermissionTo()
+  +hasAnyPermission()
+  +hasAllPermissions()
+  +hasDirectPermission()
+  +givePermissionTo()
+  +forgetWildcardPermissionIndex()
+  +syncPermissions()
+  +revokePermissionTo()
+  +forgetCachedPermissions()
+  +hasAllDirectPermissions()
+  +hasAnyDirectPermission()
+  +notifications()
+  +readNotifications()
+  +unreadNotifications()
+  +notify()
+  +notifyNow()
+  +routeNotificationFor()
+}
+
+
+' Relations
+Guru "*" --> "1" User
+Guru "*" --> "1" MataPelajaran
+Guru "1" --> "*" Evaluasi
+Guru "1" --> "*" HasilEvaluasi
+Guru "1" --> "*" Rekomendasi
+Guru "1" --> "*" SiswaWaliKela
+Kelas "1" --> "*" SiswaKela
+MataPelajaran "1" --> "*" Guru
+PembayaranSPP "*" --> "1" User
+PembayaranSPP "*" --> "1" Siswa
+Rekomendasi "*" --> "1" Guru
+Rekomendasi "*" --> "1" PeriodeEvaluasi
+Rekomendasi "*" --> "1" Pembuat
+SiswaKelas "*" --> "1" User
+SiswaKelas "*" --> "1" Kela
+SiswaKelas "*" --> "1" WaliKela
+SiswaKelas "1" --> "*" PembayaranSPP
+User "1" --> "*" SiswaKela
+User "*" <--> "*" Role
+User "*" <--> "*" Permission
+User "1" ..> "*" Notification
+User "1" ..> "*" ReadNotification
+User "1" ..> "*" UnreadNotification
+
+@enduml

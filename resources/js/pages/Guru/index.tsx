@@ -42,7 +42,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { BreadcrumbItem, PageProps } from '@/types';
-import { CalendarCheck, ClipboardList, GraduationCap, MoreHorizontal, PenSquare, PlusCircle, Power, Trash2 } from 'lucide-react';
+import { CalendarCheck, Users, DollarSign, Clock, CheckCircle, AlertCircle, MoreHorizontal, PenSquare, PlusCircle, Power, Trash2, GraduationCap } from 'lucide-react';
 
 import GuruForm from './GuruForm';
 
@@ -63,18 +63,23 @@ interface User {
     is_active: boolean;
 }
 
-// Tipe untuk Evaluasi
-interface Evaluasi {
+// Tipe untuk Siswa yang Diwali
+interface SiswaWaliKelas {
     id: number;
-    guru_id: number;
-    periode: string;
+    user_id: number;
+    nama: string;
+    nis: string;
+    status: string;
 }
 
-// Tipe untuk HasilEvaluasi
-interface HasilEvaluasi {
-    id: number;
-    guru_id: number;
-    periode_id: number;
+// Tipe untuk Statistik Pembayaran SPP
+interface StatistikPembayaran {
+    total_siswa: number;
+    belum_bayar: number;
+    terlambat: number;
+    lunas: number;
+    total_bayar_lunas: number;
+    total_bayar_terlambat: number;
 }
 
 // Definisikan tipe untuk data Guru
@@ -86,8 +91,8 @@ interface Guru {
     tanggal_bergabung: string;
     user: User;
     mata_pelajaran: MataPelajaran;
-    evaluasi: Evaluasi[];
-    hasil_evaluasi: HasilEvaluasi[];
+    siswa_wali_kelas: SiswaWaliKelas[];
+    statistik_pembayaran: StatistikPembayaran;
     created_at?: string;
     updated_at?: string;
 }
@@ -265,31 +270,73 @@ export default function GuruIndex({ guru = [], mataPelajaran = [], message, erro
                 return <Badge variant={isActive ? 'success' : 'destructive'}>{isActive ? 'Aktif' : 'Nonaktif'}</Badge>;
             },
         },
-        {
-            accessorKey: 'evaluasi',
-            header: 'Evaluasi',
-            cell: ({ row }) => {
-                const evaluasi = row.original.evaluasi || [];
-                const evaluasiCount = Array.isArray(evaluasi) ? evaluasi.length : 0;
+       {
+    accessorKey: 'siswa_wali_kelas',
+    header: 'Siswa & Pembayaran',
+    cell: ({ row }) => {
+        const siswaWaliKelas = row.original.siswa_wali_kelas || [];
+        const totalSiswa = Array.isArray(siswaWaliKelas) ? siswaWaliKelas.length : 0;
 
-                const hasilEvaluasi = row.original.hasil_evaluasi || [];
-                const hasilCount = Array.isArray(hasilEvaluasi) ? hasilEvaluasi.length : 0;
+        const statistik = row.original.statistik_pembayaran || {
+            total_siswa: 0,
+            belum_bayar: 0,
+            terlambat: 0,
+            tepat_waktu: 0, // DIUBAH dari 'lunas'
+            total_bayar_tepat_waktu: 0, // DIUBAH dari 'total_bayar_lunas'
+            total_bayar_terlambat: 0,
+        };
 
-                return (
-                    <div className="space-y-1">
-                        <Badge variant="outline" className="bg-blue-100 text-blue-800 hover:bg-blue-200">
-                            <ClipboardList className="mr-1 h-3 w-3" />
-                            {evaluasiCount} Evaluasi
-                        </Badge>
-                        <br />
-                        <Badge variant="outline" className="bg-green-100 text-green-800 hover:bg-green-200">
-                            <ClipboardList className="mr-1 h-3 w-3" />
-                            {hasilCount} Hasil
-                        </Badge>
-                    </div>
-                );
-            },
-        },
+        // Format currency untuk Indonesia
+        const formatCurrency = (amount: number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+            }).format(amount);
+        };
+
+        return (
+            <div className="space-y-1">
+                <Badge variant="outline" className="bg-blue-100 text-blue-800 hover:bg-blue-200">
+                    <Users className="mr-1 h-3 w-3" />
+                    {totalSiswa} Siswa
+                </Badge>
+                <div className="flex gap-1 flex-wrap">
+                    <Badge 
+                        variant="outline" 
+                        className="bg-green-100 text-green-800 hover:bg-green-200 text-xs"
+                        title={statistik.total_bayar_tepat_waktu > 0 ? `Total: ${formatCurrency(statistik.total_bayar_tepat_waktu)}` : ''}
+                    >
+                        <CheckCircle className="mr-1 h-3 w-3" />
+                        {statistik.tepat_waktu} Tepat Waktu
+                        {statistik.total_bayar_tepat_waktu > 0 && (
+                            <span className="ml-1 text-[10px]">
+                                ({formatCurrency(statistik.total_bayar_tepat_waktu)})
+                            </span>
+                        )}
+                    </Badge>
+                    <Badge 
+                        variant="outline" 
+                        className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 text-xs"
+                        title={statistik.total_bayar_terlambat > 0 ? `Total: ${formatCurrency(statistik.total_bayar_terlambat)}` : ''}
+                    >
+                        <Clock className="mr-1 h-3 w-3" />
+                        {statistik.terlambat} Telat
+                        {statistik.total_bayar_terlambat > 0 && (
+                            <span className="ml-1 text-[10px]">
+                                ({formatCurrency(statistik.total_bayar_terlambat)})
+                            </span>
+                        )}
+                    </Badge>
+                    <Badge variant="outline" className="bg-red-100 text-red-800 hover:bg-red-200 text-xs">
+                        <AlertCircle className="mr-1 h-3 w-3" />
+                        {statistik.belum_bayar} Belum
+                    </Badge>
+                </div>
+            </div>
+        );
+    },
+},
         {
             id: 'actions',
             cell: ({ row }) => {
@@ -344,12 +391,10 @@ export default function GuruIndex({ guru = [], mataPelajaran = [], message, erro
 
     // Implementasi debounce tanpa lodash
     useEffect(() => {
-        // Set timer untuk update debouncedSearchQuery setelah 300ms
         const timer = setTimeout(() => {
             setDebouncedSearchQuery(searchQuery);
         }, 300);
 
-        // Cleanup: batalkan timer jika searchQuery berubah sebelum 300ms
         return () => {
             clearTimeout(timer);
         };
@@ -361,19 +406,15 @@ export default function GuruIndex({ guru = [], mataPelajaran = [], message, erro
 
         const query = debouncedSearchQuery.toLowerCase().trim();
 
-        // Filter hanya dijalankan ketika debouncedSearchQuery berubah
         return guruData.filter((guru) => {
-            // Cari di NIP
             if (guru.nip?.toLowerCase().includes(query)) {
                 return true;
             }
 
-            // Cari di nama guru
             if (guru.user?.name?.toLowerCase().includes(query)) {
                 return true;
             }
 
-            // Cari di email
             if (guru.user?.email?.toLowerCase().includes(query)) {
                 return true;
             }
@@ -453,7 +494,6 @@ export default function GuruIndex({ guru = [], mataPelajaran = [], message, erro
                                     onChange={(event) => setSearchQuery(event.target.value)}
                                     className="max-w-sm"
                                 />
-                                {/* Indikator pencarian (opsional) */}
                                 {searchQuery && searchQuery !== debouncedSearchQuery && (
                                     <span className="text-sm text-gray-500">Mencari...</span>
                                 )}
@@ -539,11 +579,11 @@ export default function GuruIndex({ guru = [], mataPelajaran = [], message, erro
                         <AlertDialogDescription>
                             Apakah Anda yakin ingin menghapus data guru "{activeGuru?.user.name}"?
                             {activeGuru &&
-                                ((activeGuru.evaluasi && activeGuru.evaluasi.length > 0) ||
-                                    (activeGuru.hasil_evaluasi && activeGuru.hasil_evaluasi.length > 0)) && (
+                                activeGuru.siswa_wali_kelas &&
+                                activeGuru.siswa_wali_kelas.length > 0 && (
                                     <p className="mt-2 text-red-600">
-                                        PERHATIAN: Guru ini memiliki data evaluasi terkait. Menghapus data guru ini akan mempengaruhi semua data
-                                        evaluasi tersebut.
+                                        PERHATIAN: Guru ini merupakan wali kelas dari {activeGuru.siswa_wali_kelas.length} siswa. 
+                                        Menghapus data guru ini akan mempengaruhi data siswa tersebut.
                                     </p>
                                 )}
                             <p className="mt-2">Tindakan ini akan menghapus data guru dan akun pengguna terkait secara permanen.</p>

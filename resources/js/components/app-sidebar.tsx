@@ -8,14 +8,17 @@ import {
     Award,
     BookmarkIcon,
     BookOpen,
-    Calendar,
+    CreditCard,
     ClipboardList,
     FileText,
     GraduationCap,
     LayoutGrid,
     LineChart,
     UserCircle2,
-    Users
+    Users,
+    DollarSign,
+    TrendingUp,
+    Wallet
 } from 'lucide-react';
 import AppLogo from './app-logo';
 
@@ -28,7 +31,7 @@ interface CustomProps extends PageProps {
             email_verified_at: string | null;
             created_at: string;
             updated_at: string;
-            roles: { name: string }[]; // Array of roles with name property
+            roles: { name: string }[];
         };
     };
 }
@@ -36,8 +39,6 @@ interface CustomProps extends PageProps {
 export function AppSidebar() {
     const { auth } = usePage<CustomProps>().props;
     const roles = auth.user?.roles?.map(role => role.name) || [];
-
-    // console.log('User Roles:', roles);
     
     // Menu dasar untuk semua pengguna
     const dashboardMenu: NavItem[] = [
@@ -64,7 +65,6 @@ export function AppSidebar() {
             title: 'Siswa',
             href: '/admin/siswa',
             icon: UserCircle2,
-
         },
         {
             title: 'Mata Pelajaran',
@@ -77,20 +77,16 @@ export function AppSidebar() {
             icon: GraduationCap,
         },
         {
-            title: 'Periode Evaluasi',
-            href: '/admin/periode-evaluasi',
-            icon: Calendar,
+            title: 'Pembayaran SPP',
+            href: '/pembayaran-spp',
+            icon: Wallet,
         },
         {
-            title: 'Kriteria Evaluasi',
-            href: '/admin/kriteria',
-            icon: ClipboardList,
+            title: 'Prediksi SPP',
+            href: '/prediksi-spp',
+            icon: TrendingUp,
         },
-        {
-            title: 'Hasil Evaluasi',
-            href: '/hasil-evaluasi',
-            icon: LineChart,
-        },
+        
     ];
     
     // Menu untuk Kepala Sekolah
@@ -101,42 +97,30 @@ export function AppSidebar() {
             icon: GraduationCap,
         },
         {
-            title: 'Form Evaluasi',
-            href: '/kepsek/evaluasi-form',
-            icon: FileText,
+            title: 'Pembayaran SPP',
+            href: '/pembayaran-spp',
+            icon: Wallet,
         },
         {
-            title: 'Hasil Evaluasi',
-            href: '/kepsek/hasil-evaluasi',
-            icon: LineChart,
+            title: 'Prediksi SPP',
+            href: '/prediksi-spp',
+            icon: TrendingUp,
         },
-        {
-            title: 'Rekomendasi',
-            href: '/kepsek/rekomendasi',
-            icon: Award,
-        },
+       
+        
     ];
     
     // Menu untuk Guru
     const guruMenu: NavItem[] = [
-        {
-            title: 'Form Evaluasi Rekan',
-            href: '/evaluasi-rekan',
-            icon: FileText,
-        },
-        {
-            title: 'Hasil Evaluasi Saya',
-            href: '/hasil-evaluasi-saya',
-            icon: LineChart,
-        },
+       
     ];
     
     // Menu untuk Siswa
     const siswaMenu: NavItem[] = [
         {
-            title: 'Form Evaluasi Guru',
-            href: '/evaluasi-guru',
-            icon: FileText,
+            title: 'Pembayaran SPP Saya',
+            href: '/pembayaran-spp-saya',
+            icon: DollarSign,
         },
     ];
     
@@ -153,13 +137,7 @@ export function AppSidebar() {
         mainNavItems = [...mainNavItems, ...siswaMenu];
     }
 
-    const footerNavItems: NavItem[] = [
-        // {
-        //     title: 'Bantuan',
-        //     href: '/help',
-        //     icon: BookOpen,
-        // },
-    ];
+    const footerNavItems: NavItem[] = [];
 
     return (
         <Sidebar collapsible="icon" variant="inset">

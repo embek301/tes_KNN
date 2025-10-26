@@ -18,7 +18,7 @@ class RoleSeeder extends Seeder
         $kepalaSekolahRole = Role::create(['name' => 'kepala_sekolah']);
         $guruRole = Role::create(['name' => 'guru']);
         $siswaRole = Role::create(['name' => 'siswa']);
-
+        
         // Permission untuk Admin
         $adminPermissions = [
             'manage_users',

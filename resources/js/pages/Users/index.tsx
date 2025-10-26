@@ -11,7 +11,7 @@ import {
     getSortedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { useEffect, useState } from 'react';
+import { JSX, useEffect, useState } from 'react';
 import { Toaster, toast } from 'sonner';
 
 import {
@@ -324,7 +324,7 @@ export default function Users({ users = [], roles = [], message, error }: UsersP
                 <div className="mb-6 rounded-lg bg-gradient-to-r from-blue-50 to-cyan-50 p-6 dark">
                     <div className="mx-auto max-w-5xl">
                         <h1 className="text-2xl font-bold text-blue-800">Manajemen Pengguna</h1>
-                        <p className="mt-2 text-blue-600">Kelola semua pengguna dalam sistem evaluasi guru</p>
+                        <p className="mt-2 text-blue-600">Kelola semua pengguna dalam sistem prediksi pembayaran SPP</p>
                     </div>
                 </div>
 

@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -78,5 +77,13 @@ class Guru extends Model
     public function rekomendasi(): HasMany
     {
         return $this->hasMany(Rekomendasi::class, 'guru_id');
+    }
+    
+    /**
+     * Mendapatkan siswa yang diwali oleh guru ini.
+     */
+    public function siswaWaliKelas(): HasMany
+    {
+        return $this->hasMany(SiswaKelas::class, 'wali_kelas_id');
     }
 }

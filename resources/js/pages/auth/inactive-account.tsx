@@ -66,7 +66,7 @@ export default function InactiveAccount() {
           </Button>
           
           <p className="text-xs text-center text-gray-500">
-            Sistem Evaluasi Guru &copy; 2025
+            Sistem Prediksi Pembayaran SPP &copy; 2025
           </p>
         </CardFooter>
       </Card>

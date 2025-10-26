@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             DataMasterSeeder::class,
+            SiswaSeeder::class,           // Buat siswa tambahan (100 siswa)
+            PembayaranSPPSeeder::class,   // Buat data pembayaran SPP
         ]);
     }
 }

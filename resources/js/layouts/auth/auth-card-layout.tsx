@@ -31,7 +31,7 @@ export default function AuthCardLayout({
                         </div>
                         <div className="space-y-1">
                             <h1 className="text-2xl font-bold text-gray-900">SMP PENIDA KATAPANG</h1>
-                            <p className="text-sm text-gray-600">Sistem Evaluasi Guru</p>
+                            <p className="text-sm text-gray-600">Sistem Prediksi Pembayaran SPP</p>
                         </div>
                     </Link>
                 </div>
