@@ -435,7 +435,9 @@ Route::get('/debug/distribution-by-month', function () {
             // 🔥 CORE PREDICTION FEATURES
             Route::post('/run-prediction', [PrediksiSPPController::class, 'runPrediction'])->name('run-prediction');
             Route::post('/{pembayaranSPP}/confirm', [PrediksiSPPController::class, 'confirmPayment'])->name('confirm');
-            
+             Route::get('/preview-pdf', [PrediksiSPPController::class, 'previewPDF'])->name('preview-pdf');
+            Route::get('/export-pdf', [PrediksiSPPController::class, 'exportPDF'])->name('export-pdf');
+            Route::get('/export-excel', [PrediksiSPPController::class, 'exportExcel'])->name('export-excel');
             // Export & Reports (opsional)
             Route::get('/export-predictions', [PrediksiSPPController::class, 'exportPredictions'])->name('export-predictions');
             Route::get('/accuracy-report', [PrediksiSPPController::class, 'accuracyReport'])->name('accuracy-report');

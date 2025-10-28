@@ -30,6 +30,8 @@ import {
     CheckCircle,
     DollarSign,
     Eye,
+    FileDown,
+    FileSpreadsheet,
     MessageCircle,
     Target,
     Users,
@@ -218,15 +220,15 @@ export default function PrediksiSPPIndex({
     const handleSendWhatsApp = (pembayaran: PembayaranSPP) => {
         // Format nomor telepon (hapus karakter non-digit, tambahkan 62 jika perlu)
         let phoneNumber = pembayaran.no_telp_ortu || '';
-        
+
         if (!phoneNumber || phoneNumber.trim() === '') {
             toast.error('Nomor telepon orang tua tidak tersedia. Silakan lengkapi data siswa terlebih dahulu.');
             return;
         }
-        
+
         // Hapus semua karakter non-digit
         phoneNumber = phoneNumber.replace(/\D/g, '');
-        
+
         // Validasi panjang nomor
         if (phoneNumber.length < 10) {
             toast.error('Nomor telepon tidak valid. Minimal 10 digit.');
@@ -271,11 +273,11 @@ Terima kasih atas kerjasamanya.`;
 
         // Buka WhatsApp Web/App
         const waUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
-        
+
         console.log('WhatsApp URL:', waUrl); // Debug log
         console.log('Original number:', pembayaran.no_telp_ortu); // Debug log
         console.log('Formatted number:', phoneNumber); // Debug log
-        
+
         window.open(waUrl, '_blank');
 
         toast.success(`Membuka WhatsApp untuk ${pembayaran.siswa_nama}...`);
@@ -545,14 +547,42 @@ Terima kasih atas kerjasamanya.`;
                                 Analisis prediksi menggunakan algoritma K-Nearest Neighbors (KNN) dengan History-Based Analysis
                             </p>
                         </div>
-                        <Button
-                            onClick={handleRunPrediction}
-                            size="lg"
-                            className="gap-2 bg-white font-semibold text-purple-600 shadow-xl hover:bg-white/90"
-                        >
-                            <Zap className="h-5 w-5" />
-                            Jalankan Prediksi KNN
-                        </Button>
+
+                        {/* ✅ BUTTONS GROUP WITH EXPORT */}
+                        <div className="flex flex-col gap-2">
+                            <Button
+                                onClick={handleRunPrediction}
+                                size="lg"
+                                className="gap-2 bg-white font-semibold text-purple-600 shadow-xl hover:bg-white/90"
+                            >
+                                <Zap className="h-5 w-5" />
+                                Jalankan Prediksi KNN
+                            </Button>
+
+                            <div className="flex gap-2">
+                                <Button
+                                    onClick={() => router.visit('/prediksi-spp/preview-pdf')}
+                                    variant="secondary"
+                                    size="sm"
+                                    className="gap-2 bg-white/20 text-white hover:bg-white/30"
+                                >
+                                    <FileDown className="h-4 w-4" />
+                                    Export PDF
+                                </Button>
+                                <Button
+                                    onClick={() => {
+                                        // ✅ FIX: Force download dengan window.location atau link element
+                                        window.location.href = '/prediksi-spp/export-excel';
+                                    }}
+                                    variant="secondary"
+                                    size="sm"
+                                    className="gap-2 bg-white/20 text-white hover:bg-white/30"
+                                >
+                                    <FileSpreadsheet className="h-4 w-4" />
+                                    Export Excel
+                                </Button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

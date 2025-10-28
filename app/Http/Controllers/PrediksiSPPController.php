@@ -10,7 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Carbon\Carbon;
-
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\PrediksiSPPExport;
 class PrediksiSPPController extends Controller
 {
     protected $knnService;
@@ -971,4 +973,156 @@ class PrediksiSPPController extends Controller
             return false;
         }
     }
+    /**
+ * Preview PDF sebelum download
+ */
+public function previewPDF(Request $request)
+{
+    $pembayaranSPP = PembayaranSPP::with(['user', 'siswa.kelas'])
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function ($pembayaran) {
+            $jumlahTerlambat = $this->calculateLatePayments($pembayaran->user_id);
+            $avgKeterlambatan = $this->calculateAverageDelay($pembayaran->user_id);
+
+            return [
+                'id' => $pembayaran->id,
+                'siswa_nama' => $pembayaran->user->name ?? 'N/A',
+                'kelas' => $pembayaran->siswa->kelas->nama ?? 'N/A',
+                'bulan' => $pembayaran->bulan,
+                'tahun' => $pembayaran->tahun,
+                'jumlah_spp' => $pembayaran->jumlah_spp,
+                'status_bayar' => $pembayaran->status_bayar,
+                'prediksi_status' => $pembayaran->prediksi_status,
+                'confidence_score' => $pembayaran->confidence_score,
+                'jumlah_terlambat_sebelumnya' => $jumlahTerlambat,
+                'rata_rata_keterlambatan' => $avgKeterlambatan,
+                'pendapatan_orang_tua' => $pembayaran->pendapatan_orang_tua,
+                'jarak_rumah_sekolah' => $pembayaran->jarak_rumah_sekolah,
+            ];
+        });
+
+    $stats = [
+        'total_siswa' => User::whereHas('roles', function ($q) {
+            $q->where('name', 'siswa');
+        })->count(),
+        'tepat_waktu' => PembayaranSPP::where('status_bayar', PembayaranSPP::STATUS_TEPAT_WAKTU)->count(),
+        'terlambat' => PembayaranSPP::where('status_bayar', PembayaranSPP::STATUS_TERLAMBAT)->count(),
+        'belum_bayar' => PembayaranSPP::where('status_bayar', PembayaranSPP::STATUS_BELUM_BAYAR)->count(),
+        'total_tagihan' => PembayaranSPP::sum('jumlah_spp'),
+        'total_terbayar' => PembayaranSPP::whereIn('status_bayar', [
+            PembayaranSPP::STATUS_TEPAT_WAKTU, 
+            PembayaranSPP::STATUS_TERLAMBAT
+        ])->sum('jumlah_spp'),
+    ];
+
+    $latestPredictions = PembayaranSPP::select('user_id', 'prediksi_status', 'confidence_score', 'prediksi_dibuat')
+        ->whereNotNull('prediksi_status')
+        ->whereNotNull('prediksi_dibuat')
+        ->orderBy('prediksi_dibuat', 'desc')
+        ->get()
+        ->groupBy('user_id')
+        ->map(fn($predictions) => $predictions->first());
+
+    $prediksi_stats = [
+        'total_siswa_diprediksi' => $latestPredictions->count(),
+        'akan_tepat_waktu' => $latestPredictions->where('prediksi_status', PembayaranSPP::STATUS_TEPAT_WAKTU)->count(),
+        'akan_terlambat' => $latestPredictions->where('prediksi_status', PembayaranSPP::STATUS_TERLAMBAT)->count(),
+        'akan_tidak_bayar' => $latestPredictions->where('prediksi_status', PembayaranSPP::STATUS_BELUM_BAYAR)->count(),
+        'akurasi_prediksi' => $this->calculateConfirmedAccuracy(),
+    ];
+
+    return Inertia::render('PrediksiSPP/PreviewPDF', [
+        'pembayaranSPP' => $pembayaranSPP,
+        'stats' => $stats,
+        'prediksi_stats' => $prediksi_stats,
+        'generated_at' => now()->format('d/m/Y H:i:s'),
+    ]);
+}
+
+/**
+ * Download PDF
+ */
+public function exportPDF()
+{
+    try {
+        $pembayaranSPP = PembayaranSPP::with(['user', 'siswa.kelas'])
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($pembayaran) {
+                $jumlahTerlambat = $this->calculateLatePayments($pembayaran->user_id);
+                $avgKeterlambatan = $this->calculateAverageDelay($pembayaran->user_id);
+
+                return [
+                    'siswa_nama' => $pembayaran->user->name ?? 'N/A',
+                    'kelas' => $pembayaran->siswa->kelas->nama ?? 'N/A',
+                    'bulan' => $pembayaran->bulan,
+                    'tahun' => $pembayaran->tahun,
+                    'jumlah_spp' => $pembayaran->jumlah_spp,
+                    'status_bayar' => $pembayaran->status_bayar,
+                    'prediksi_status' => $pembayaran->prediksi_status,
+                    'confidence_score' => $pembayaran->confidence_score,
+                    'jumlah_terlambat_sebelumnya' => $jumlahTerlambat,
+                    'rata_rata_keterlambatan' => $avgKeterlambatan,
+                ];
+            });
+
+        $stats = [
+            'total_siswa' => User::whereHas('roles', function ($q) {
+                $q->where('name', 'siswa');
+            })->count(),
+            'tepat_waktu' => PembayaranSPP::where('status_bayar', PembayaranSPP::STATUS_TEPAT_WAKTU)->count(),
+            'terlambat' => PembayaranSPP::where('status_bayar', PembayaranSPP::STATUS_TERLAMBAT)->count(),
+            'belum_bayar' => PembayaranSPP::where('status_bayar', PembayaranSPP::STATUS_BELUM_BAYAR)->count(),
+        ];
+
+        $latestPredictions = PembayaranSPP::select('user_id', 'prediksi_status')
+            ->whereNotNull('prediksi_status')
+            ->orderBy('prediksi_dibuat', 'desc')
+            ->get()
+            ->groupBy('user_id')
+            ->map(fn($predictions) => $predictions->first());
+
+        $prediksi_stats = [
+            'akan_tepat_waktu' => $latestPredictions->where('prediksi_status', PembayaranSPP::STATUS_TEPAT_WAKTU)->count(),
+            'akan_terlambat' => $latestPredictions->where('prediksi_status', PembayaranSPP::STATUS_TERLAMBAT)->count(),
+            'akan_tidak_bayar' => $latestPredictions->where('prediksi_status', PembayaranSPP::STATUS_BELUM_BAYAR)->count(),
+            'akurasi_prediksi' => $this->calculateConfirmedAccuracy(),
+        ];
+
+        $pdf = PDF::loadView('exports.prediksi-spp-pdf', [
+            'pembayaranSPP' => $pembayaranSPP,
+            'stats' => $stats,
+            'prediksi_stats' => $prediksi_stats,
+            'generated_at' => now()->format('d/m/Y H:i:s'),
+        ]);
+
+        $pdf->setPaper('a4', 'landscape');
+        
+        $filename = 'laporan-prediksi-spp-' . date('YmdHis') . '.pdf';
+        
+        // ✅ FIX: Return binary response with proper headers
+        return response()->streamDownload(function() use ($pdf) {
+            echo $pdf->output();
+        }, $filename, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+        
+    } catch (\Exception $e) {
+        \Log::error('PDF Export Error: ' . $e->getMessage());
+        return back()->withErrors(['error' => 'Gagal mengekspor PDF: ' . $e->getMessage()]);
+    }
+}
+
+/**
+ * Export Excel
+ */
+public function exportExcel()
+{
+    return Excel::download(
+        new PrediksiSPPExport(), 
+        'laporan-prediksi-spp-' . date('YmdHis') . '.xlsx'
+    );
+}
 }
